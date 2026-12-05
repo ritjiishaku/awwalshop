@@ -196,3 +196,37 @@ export const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
   password: z.string().min(1, 'Password is required'),
 })
+
+export const testimonialSchema = z.object({
+  customerName: z.string().trim().min(1, 'Customer name is required').max(120),
+  testimonialText: z.string().trim().min(1, 'Message is required').max(2000),
+  imageUrl: z
+    .string()
+    .trim()
+    .refine((value) => value === '' || /^https?:\/\//i.test(value), 'Enter a valid image URL')
+    .optional()
+    .or(z.literal('')),
+  rating: z.coerce.number().int().min(1).max(5).default(5),
+  isPublished: z.boolean().default(true),
+  sortOrder: z.coerce.number().int().default(0),
+})
+
+export type TestimonialInput = z.infer<typeof testimonialSchema>
+
+export const faqSchema = z.object({
+  question: z.string().trim().min(1, 'Question is required').max(300),
+  answer: z.string().trim().min(1, 'Answer is required').max(4000),
+  isPublished: z.boolean().default(true),
+  sortOrder: z.coerce.number().int().default(0),
+})
+
+export type FaqInput = z.infer<typeof faqSchema>
+
+export const websiteContentItemSchema = z.object({
+  section: z.string().trim().min(1).max(80),
+  key: z.string().trim().min(1).max(80),
+  value: z.string().max(5000).default(''),
+  type: z.string().trim().max(40).default('text'),
+})
+
+export type WebsiteContentInput = z.infer<typeof websiteContentItemSchema>

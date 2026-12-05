@@ -4,7 +4,7 @@ import NextAuth from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 import bcrypt from 'bcryptjs'
 import { AdminRole } from '@prisma/client'
-import { prisma } from '@/lib/db'
+import { isDatabaseUnavailable, prisma } from '@/lib/db'
 import { z } from 'zod'
 
 const loginSchema = z.object({
@@ -26,6 +26,14 @@ function matchesConfiguredPassword(candidate: string) {
   const supplied = Buffer.from(candidate, 'utf8')
   const expected = Buffer.from(configuredPassword, 'utf8')
   return supplied.length === expected.length && timingSafeEqual(supplied, expected)
+}
+
+function logDatabaseError(label: string, error: unknown) {
+  if (isDatabaseUnavailable(error)) {
+    console.warn(`[auth] ${label}: database unavailable.`)
+    return
+  }
+  console.error(`[auth] ${label}:`, error)
 }
 
 function sessionUser(admin: {
@@ -70,7 +78,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           })
         } catch (error) {
           databaseAvailable = false
-          console.error('[auth] Could not load the admin account:', error)
+          logDatabaseError('Could not load the admin account', error)
         }
 
         if (admin) {
@@ -104,7 +112,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           })
           return sessionUser(synced)
         } catch (error) {
-          console.error('[auth] Signed in, but could not refresh the admin hash:', error)
+          logDatabaseError('Signed in, but could not refresh the admin hash', error)
           return sessionUser(admin)
         }
       },

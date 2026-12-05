@@ -1,5 +1,5 @@
 import 'server-only'
-import { prisma } from '@/lib/db'
+import { isDatabaseUnavailable, prisma } from '@/lib/db'
 
 interface ActivityInput {
   adminId: string
@@ -25,6 +25,10 @@ export async function logAdminActivity(input: ActivityInput): Promise<void> {
       },
     })
   } catch (error) {
+    if (isDatabaseUnavailable(error)) {
+      console.warn('[admin-activity] Database unavailable; activity not recorded.')
+      return
+    }
     console.error('[admin-activity] Failed to record activity:', error)
   }
 }
