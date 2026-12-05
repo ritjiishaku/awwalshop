@@ -48,3 +48,6 @@ next-env.d.ts
 prisma/*.db
 *.dump
 *.sql.gz
+
+# local reference project
+/Gifts By VF/

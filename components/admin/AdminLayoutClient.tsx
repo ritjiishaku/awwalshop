@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import Link from 'next/link'
+import { signOut } from 'next-auth/react'
+import { LogOut, Store } from 'lucide-react'
 import { Toaster } from 'sonner'
-import AdminSidebar from '@/components/admin/AdminSidebar'
-import AdminHeader from '@/components/admin/AdminHeader'
+import Logo from '@/components/brand/Logo'
 
 interface AdminLayoutClientProps {
   children: React.ReactNode
@@ -16,21 +17,47 @@ interface AdminLayoutClientProps {
 
 export default function AdminLayoutClient({
   children,
-  user,
 }: AdminLayoutClientProps) {
-  const [navOpen, setNavOpen] = useState(false)
-
   return (
-    <div className="aw-admin flex min-h-screen flex-col">
-      <AdminHeader user={user} onToggleNav={() => setNavOpen((open) => !open)} />
-      <main className="aw-admin-main mx-auto w-full max-w-[1180px] flex-1 px-4 py-8 sm:px-6 sm:py-10">
-        {children}
+    <div className="aw-page-shell aw-admin-shell">
+      <header className="aw-admin-header">
+        <div className="aw-admin-container aw-admin-header-inner">
+          <div className="aw-admin-brand">
+            <Logo href="/admin" variant="dark" compact />
+            <span className="aw-admin-brand-badge">Admin</span>
+          </div>
+
+          <div className="aw-admin-header-actions">
+            <Link
+              href="/shop"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="aw-admin-header-link"
+              aria-label="View storefront"
+            >
+              <Store size={15} strokeWidth={1.8} />
+              <span>View store</span>
+            </Link>
+
+            <span className="aw-admin-header-divider" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={() => signOut({ redirectTo: '/admin/login' })}
+              className="aw-admin-header-link aw-admin-signout"
+              aria-label="Sign out"
+            >
+              <LogOut size={15} strokeWidth={1.8} />
+              <span>Sign out</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="aw-admin-page">
+        <div className="aw-admin-container">{children}</div>
       </main>
-      <AdminSidebar
-        isOpen={navOpen}
-        onClose={() => setNavOpen(false)}
-        user={user}
-      />
+
       <Toaster richColors position="top-right" />
     </div>
   )
