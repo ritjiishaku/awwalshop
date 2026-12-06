@@ -473,7 +473,7 @@ export default function ProductForm({
 
           <Section
             title="Media"
-            description="Upload files to Supabase Storage or paste image, YouTube, Vimeo and MP4 URLs. The primary item is used as the catalogue thumbnail."
+            description="Upload files or paste image, YouTube, Vimeo and MP4 URLs. The primary item is used as the catalogue thumbnail."
           >
             <div className="space-y-4">
               <MediaUploader

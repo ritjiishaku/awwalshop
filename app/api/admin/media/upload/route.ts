@@ -5,9 +5,10 @@ import {
   ALLOWED_VIDEO_TYPES,
   MAX_IMAGE_SIZE,
   MAX_VIDEO_SIZE,
-  isSupabaseStorageConfigured,
-  uploadToSupabaseStorage,
-} from '@/lib/supabase-storage'
+  isMediaStorageConfigured,
+  mediaStorageMode,
+  uploadMedia,
+} from '@/lib/media-storage'
 
 export const maxDuration = 60
 
@@ -24,11 +25,11 @@ export async function POST(request: Request) {
     )
   }
 
-  if (!isSupabaseStorageConfigured()) {
+  if (!isMediaStorageConfigured()) {
     return NextResponse.json(
       {
         error:
-          'Supabase Storage is not configured. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to your environment, create a public bucket named product-media, then restart the server.',
+          'Media uploads are not configured. Set BLOB_READ_WRITE_TOKEN for Vercel Blob storage, or run the app on a server with writable local storage.',
       },
       { status: 503 }
     )
@@ -82,7 +83,7 @@ export async function POST(request: Request) {
 
   try {
     const buffer = Buffer.from(await file.arrayBuffer())
-    const result = await uploadToSupabaseStorage(buffer, {
+    const result = await uploadMedia(buffer, {
       folder: 'products',
       contentType: file.type,
     })
@@ -94,6 +95,7 @@ export async function POST(request: Request) {
       mediaType: isImage ? 'IMAGE' : 'VIDEO',
       sourceType: 'UPLOAD',
       originalName: file.name,
+      storage: mediaStorageMode(),
     })
   } catch (error) {
     console.error('[media-upload]', error)

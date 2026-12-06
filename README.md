@@ -9,15 +9,15 @@ categories and the business details used for customer inquiries.
 
 - **Next.js 16** (App Router, Server Components, Server Actions, `proxy.ts`)
 - **TypeScript** + **Tailwind CSS v4**
-- **PostgreSQL (Supabase)** via **Prisma 6**
+- **PostgreSQL** via **Prisma 6** (any provider: local Docker, Neon, Vercel Postgres, Railway, etc.)
 - **NextAuth v5** (credentials + JWT sessions)
-- **Supabase Storage** (optional media uploads)
+- **Media uploads**: local filesystem (dev/VPS) or Vercel Blob (Vercel) — external URLs also supported
 - **Zod** + **React Hook Form**
 
 ## Prerequisites
 
 - Node.js **20.9+** (Node 22/24 recommended)
-- A Supabase project (or Docker Desktop if you prefer a local database)
+- Docker Desktop (for the bundled local PostgreSQL) **or** any PostgreSQL database
 
 ## Local setup
 
@@ -29,7 +29,8 @@ npm install
 copy .env.example .env        # Windows
 # cp .env.example .env        # macOS / Linux
 
-# 3. Add your Supabase connection strings and Storage credentials to .env (see Environment below)
+# 3. Start the local database (no external services required)
+npm run db:up
 
 # 4. Create the schema and load the demo catalogue
 npm run db:push
@@ -62,34 +63,25 @@ command use Next.js env precedence, so `.env.local` overrides `.env` locally.
 ### Environment
 
 `.env` is ignored by Git. Start from `.env.example` and keep it in sync when
-you add configuration. The app uses Supabase Postgres: the transaction pooler
-for queries and the session pooler for migrations.
+you add configuration. The app works with any PostgreSQL database.
+
+**Local (default, no external dependency):** `docker-compose.yml` provides a
+local PostgreSQL instance on port `5434`. The default `.env.example` already
+points at it:
 
 ```env
-DATABASE_URL="postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1&sslmode=require"
-DIRECT_URL="postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require"
+DATABASE_URL="postgresql://postgres:postgres@localhost:5434/awwalshop?schema=public"
+DIRECT_URL="postgresql://postgres:postgres@localhost:5434/awwalshop?schema=public"
 ```
 
-Get both from **Supabase Dashboard → Project Settings → Database → Connection
-string → URI**. If your network blocks outbound ports `5432`/`6543`, use a VPN
-or mobile hotspot. For offline development, `docker-compose.yml` still provides
-a local PostgreSQL instance on port `5434` (`npm run db:up`); point both URLs at
-`localhost:5434` in that case.
+**Hosted Postgres (for Vercel / production):** use connection strings from any
+provider (Vercel Postgres, Neon, Railway, Render, etc.). `DIRECT_URL` should be
+a direct (non-pooled) connection when your provider supplies one.
 
-Supabase Storage uploads are optional locally. Image and video uploads return a
-clear configuration error until `SUPABASE_URL` and
-`SUPABASE_SERVICE_ROLE_KEY` are real values and the public `product-media`
-bucket exists. External image and video URLs work without Storage credentials.
-
-Create the bucket by applying `supabase/migrations/20261119000000_create_product_media_bucket.sql`
-with the Supabase CLI (`supabase db push`) or by pasting it into **Supabase
-Dashboard → SQL Editor → New query**. The service role key is found under
-**Project Settings → API → Service role key**; keep it server-side only and
-never prefix it with `NEXT_PUBLIC_`. Set `SUPABASE_STORAGE_BUCKET` if you prefer
-a different bucket name. Set `SUPABASE_IMAGE_TRANSFORMATIONS="true"` only on
-Pro+ projects with image transformations enabled — it stores 400×400 thumbnail
-URLs for uploaded images. Supabase's Free plan has a 50 MB global file-size cap,
-so 100 MB videos need a Pro project (or a lower app limit).
+Media uploads need no external service locally: files are saved to
+`public/uploads`. On Vercel (read-only filesystem) set `BLOB_READ_WRITE_TOKEN`
+to store uploads in Vercel Blob. You can also skip uploads and use external
+image/video URLs.
 
 ## Scripts
 
