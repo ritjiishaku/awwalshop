@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { normalizeGoogleDriveImageUrl } from '@/lib/utils'
 import prepareImageForUpload from './prepareImageForUpload'
 
 interface ImageFieldProps {
@@ -17,7 +18,7 @@ export function ImageField({
   value,
   onChange,
   hint,
-  placeholder = '…or paste an image link (https://…)',
+  placeholder = '…or paste a public image URL or Google Drive share link',
   wide = true,
 }: ImageFieldProps) {
   const [busy, setBusy] = useState(false)
@@ -62,7 +63,7 @@ export function ImageField({
         <div className="aw-admin-image-preview">
           {value ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={value} alt="" loading="lazy" />
+            <img src={normalizeGoogleDriveImageUrl(value)} alt="" loading="lazy" />
           ) : (
             <span className="aw-admin-image-empty">No image</span>
           )}
@@ -104,7 +105,7 @@ export function ImageField({
             value={value}
             onChange={(event) => {
               setError('')
-              onChange(event.target.value)
+              onChange(normalizeGoogleDriveImageUrl(event.target.value))
             }}
             placeholder={placeholder}
             aria-label={`${label} URL`}

@@ -8,6 +8,7 @@ import ActiveFilters from '@/components/storefront/ActiveFilters'
 import Pagination from '@/components/storefront/Pagination'
 import ProductListTracker from '@/components/storefront/ProductListTracker'
 import CategoryDropdown from '@/components/storefront/CategoryDropdown'
+import { normalizeGoogleDriveImageUrl } from '@/lib/utils'
 import {
   getCatalogue,
   getPublicSettings,
@@ -160,7 +161,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                       <div className="relative aspect-[1.35/1] overflow-hidden bg-sand/50">
                         {category.imageUrl ? (
                           <img
-                            src={category.imageUrl}
+                            src={normalizeGoogleDriveImageUrl(category.imageUrl)}
                             alt=""
                             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                           />

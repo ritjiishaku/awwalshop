@@ -11,7 +11,11 @@ import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight, Eye, LoaderCircle, Minus, Plus, X } from 'lucide-react'
-import { buildWhatsAppOrderUrl, formatPrice } from '@/lib/utils'
+import {
+  buildWhatsAppOrderUrl,
+  formatPrice,
+  normalizeGoogleDriveImageUrl,
+} from '@/lib/utils'
 import TrackedWhatsAppLink from '@/components/storefront/TrackedWhatsAppLink'
 import { trackStorefrontEvent } from '@/components/storefront/storefront-analytics'
 
@@ -289,7 +293,7 @@ export default function ProductQuickView({
                   <div className="relative aspect-[4/5] bg-[#f6f1ea] sm:aspect-auto sm:min-h-[34rem]">
                     {product.media[0] ? (
                       <Image
-                        src={product.media[0].url}
+                        src={normalizeGoogleDriveImageUrl(product.media[0].url)}
                         alt={product.media[0].altText || product.name}
                         fill
                         sizes="(max-width: 640px) 100vw, 50vw"

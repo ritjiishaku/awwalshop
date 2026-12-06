@@ -9,6 +9,7 @@ import {
   getVimeoVideoId,
   getYouTubeEmbedUrl,
   getYouTubeVideoId,
+  normalizeGoogleDriveImageUrl,
 } from '@/lib/utils'
 
 export interface GalleryMedia {
@@ -75,7 +76,7 @@ export default function ProductGallery({ media, productName }: ProductGalleryPro
         {active && kind === 'image' && (
           <Image
             key={active.id}
-            src={active.url}
+            src={normalizeGoogleDriveImageUrl(active.url)}
             alt={active.altText || productName}
             fill
             priority
@@ -145,7 +146,7 @@ export default function ProductGallery({ media, productName }: ProductGalleryPro
               >
                 {thumb ? (
                   <Image
-                    src={thumb}
+                    src={normalizeGoogleDriveImageUrl(thumb)}
                     alt={item.altText || `${productName} thumbnail ${index + 1}`}
                     fill
                     sizes="120px"

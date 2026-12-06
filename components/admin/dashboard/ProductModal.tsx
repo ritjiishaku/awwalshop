@@ -3,7 +3,11 @@
 import { useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { createProduct, updateProduct } from '@/lib/actions/products'
-import { detectMediaSource, slugify } from '@/lib/utils'
+import {
+  detectMediaSource,
+  normalizeGoogleDriveImageUrl,
+  slugify,
+} from '@/lib/utils'
 import { useModalGuard } from './useModalGuard'
 import prepareImageForUpload from './prepareImageForUpload'
 import type {
@@ -195,14 +199,15 @@ export function ProductModal({
   }
 
   const handleMediaUrlInput = (index: number, url: string) => {
-    const detected = detectMediaSource(url)
+    const normalizedUrl = normalizeGoogleDriveImageUrl(url)
+    const detected = detectMediaSource(normalizedUrl)
     const sourceType =
       detected === 'YOUTUBE' || detected === 'VIMEO' ? detected : 'EXTERNAL_URL'
     const mediaType =
       detected === 'YOUTUBE' || detected === 'VIMEO' || detected === 'VIDEO'
         ? 'VIDEO'
         : 'IMAGE'
-    updateMediaItem(index, { url, sourceType, mediaType })
+    updateMediaItem(index, { url: normalizedUrl, sourceType, mediaType })
   }
 
   const setPrimaryMedia = (index: number) => {
@@ -557,7 +562,7 @@ export function ProductModal({
 
           {media.length === 0 ? (
             <p className="aw-admin-field-hint" style={{ marginTop: 0 }}>
-              Upload product photos or videos, or paste an image/YouTube/Vimeo link.
+              Upload product photos or videos, or paste a public image/Google Drive, YouTube, or Vimeo link.
             </p>
           ) : (
             media.map((item, index) => (
@@ -565,7 +570,7 @@ export function ProductModal({
                 <div className="aw-admin-row-thumb" style={{ width: 56, height: 56 }}>
                   {item.url && item.mediaType === 'IMAGE' ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.url} alt="" />
+                    <img src={normalizeGoogleDriveImageUrl(item.url)} alt="" />
                   ) : (
                     <span>{item.mediaType === 'VIDEO' ? '▶' : 'IMG'}</span>
                   )}
@@ -576,7 +581,7 @@ export function ProductModal({
                     style={{ maxWidth: 'none', minHeight: 38, padding: '6px 10px' }}
                     value={item.url}
                     onChange={(e) => handleMediaUrlInput(index, e.target.value)}
-                    placeholder="https://… or YouTube/Vimeo link"
+                    placeholder="Public image or Google Drive link, or YouTube/Vimeo link"
                   />
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                     <label className="aw-admin-check" style={{ padding: '4px 10px' }}>

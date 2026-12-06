@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { normalizeGoogleDriveImageUrl } from '@/lib/utils'
 
 interface ProductCardImage {
   url: string
@@ -72,7 +73,7 @@ export default function ProductCardImageCarousel({
         {activeImage && !activeImageFailed ? (
           <Image
             key={activeImage.url}
-            src={activeImage.url}
+            src={normalizeGoogleDriveImageUrl(activeImage.url)}
             alt={activeImage.altText || productName}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"

@@ -1,5 +1,6 @@
 ﻿import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
+import { normalizeGoogleDriveImageUrl } from '@/lib/utils'
 import { getPublicSettings, getVisibleCategories, getCatalogue } from '@/lib/storefront'
 
 export const metadata = {
@@ -89,7 +90,7 @@ export default async function HomePage() {
                   <div className="relative aspect-[1.35/1] overflow-hidden bg-sand/50">
                     {category.imageUrl ? (
                       <img
-                        src={category.imageUrl}
+                        src={normalizeGoogleDriveImageUrl(category.imageUrl)}
                         alt=""
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
@@ -188,7 +189,7 @@ export default async function HomePage() {
                 <div className="aspect-[4/5] w-full overflow-hidden bg-sand/40">
                   {product.media[0]?.url && (
                     <img
-                      src={product.media[0].url}
+                      src={normalizeGoogleDriveImageUrl(product.media[0].url)}
                       alt={product.media[0].altText || product.name}
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
@@ -229,7 +230,7 @@ export default async function HomePage() {
                 <div className="aspect-[16/10] w-full bg-sand/40">
                   {category.imageUrl ? (
                     <img
-                      src={category.imageUrl}
+                      src={normalizeGoogleDriveImageUrl(category.imageUrl)}
                       alt={category.name}
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />

@@ -82,7 +82,8 @@ Media uploads need no external service locally: files are saved to
 `public/uploads`. On Vercel (read-only filesystem) set `BLOB_READ_WRITE_TOKEN`
 to store uploads in Vercel Blob. Without this token, uploads are disabled on
 Vercel rather than saved to temporary local storage. You can also skip uploads
-and use external image/video URLs.
+and use external image/video URLs. External image links must be publicly
+accessible; Google Drive share links are converted to direct image URLs.
 
 ## Scripts
 
