@@ -79,23 +79,28 @@ export function buildWhatsAppOrderUrl({
 
 export type DetectedMediaSource = 'YOUTUBE' | 'VIMEO' | 'VIDEO' | 'IMAGE' | 'EXTERNAL_URL'
 
-export function normalizeGoogleDriveImageUrl(url: string): string {
+export function getGoogleDriveFileId(url: string): string | null {
   try {
     const parsed = new URL(url)
-    if (parsed.hostname !== 'drive.google.com') return url
+    if (parsed.hostname !== 'drive.google.com') return null
 
     const fileId =
       parsed.pathname.match(/^\/file\/d\/([^/]+)/)?.[1] ??
       parsed.searchParams.get('id')
-    if (!fileId || !/^[\w-]+$/.test(fileId)) return url
-
-    const directUrl = new URL('https://drive.google.com/uc')
-    directUrl.searchParams.set('export', 'view')
-    directUrl.searchParams.set('id', fileId)
-    return directUrl.toString()
+    return fileId && /^[\w-]+$/.test(fileId) ? fileId : null
   } catch {
-    return url
+    return null
   }
+}
+
+export function normalizeGoogleDriveImageUrl(url: string): string {
+  const fileId = getGoogleDriveFileId(url)
+  if (!fileId) return url
+
+  const directUrl = new URL('https://drive.google.com/uc')
+  directUrl.searchParams.set('export', 'view')
+  directUrl.searchParams.set('id', fileId)
+  return directUrl.toString()
 }
 
 export function detectMediaSource(url: string): DetectedMediaSource {

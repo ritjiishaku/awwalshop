@@ -83,7 +83,8 @@ Media uploads need no external service locally: files are saved to
 to store uploads in Vercel Blob. Without this token, uploads are disabled on
 Vercel rather than saved to temporary local storage. You can also skip uploads
 and use external image/video URLs. External image links must be publicly
-accessible; Google Drive share links are converted to direct image URLs.
+accessible. Public Google Drive product links can be imported into Blob from
+the product editor to avoid unreliable browser embedding.
 
 ## Scripts
 
