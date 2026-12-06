@@ -1,4 +1,4 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { getPublicSettings, getVisibleCategories, getCatalogue } from '@/lib/storefront'
 
@@ -25,9 +25,26 @@ export default async function HomePage() {
   )}?text=${encodeURIComponent(
     'Hello Awwalshop, I would like to inquire about your collection.'
   )}`
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://awwalshop.vercel.app'
+  const businessName = settings?.businessName || process.env.NEXT_PUBLIC_BUSINESS_NAME || 'AWWALSHOP'
+  const hasCatalogueContent = catalogue.products.length > 0 || categories.length > 0
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Store',
+    name: businessName,
+    url: siteUrl,
+    description: settings?.tagline || 'Modern African luxury catalogue.',
+    telephone: whatsappNumber,
+    sameAs: [],
+  }
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <section className="relative overflow-hidden border-b border-line bg-[linear-gradient(180deg,#faf8f5_0%,#fff_100%)]">
         <div
           aria-hidden
@@ -114,6 +131,32 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+
+      {!hasCatalogueContent && (
+        <section className="container-brand py-14 sm:py-20">
+          <div className="mx-auto max-w-2xl rounded-[1.5rem] border border-line bg-white/70 p-8 text-center shadow-soft sm:p-10">
+            <p className="eyebrow mx-auto">
+              <span className="h-px w-6 bg-gold" />
+              The Collection
+            </p>
+            <h2 className="mt-4 font-heading text-3xl text-espresso sm:text-4xl">
+              Our catalogue is being curated
+            </h2>
+            <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-taupe sm:text-base">
+              New pieces are being added. In the meantime, speak with our concierge for personalised recommendations and availability.
+            </p>
+            <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <a href={conciergeHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                Chat on WhatsApp
+                <ArrowRight size={16} />
+              </a>
+              <Link href="/contact" className="btn border border-line-strong text-espresso hover:border-gold hover:text-espresso">
+                Contact Us
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {catalogue.products.length > 0 && (
         <section className="container-brand pb-16 sm:pb-24">
