@@ -91,26 +91,6 @@ export interface AdminCollectionItem {
   createdAt: string
 }
 
-export interface AdminTestimonialItem {
-  id: string
-  customerName: string
-  testimonialText: string
-  imageUrl: string
-  rating: number
-  isPublished: boolean
-  sortOrder: number
-  createdAt: string
-}
-
-export interface AdminFaqItem {
-  id: string
-  question: string
-  answer: string
-  isPublished: boolean
-  sortOrder: number
-  createdAt: string
-}
-
 export interface AdminMediaAssetItem {
   id: string
   url: string

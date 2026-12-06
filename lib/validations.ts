@@ -90,8 +90,6 @@ export const createProductSchema = z.object({
   media: z.array(productMediaSchema).default([]),
 })
 
-export const updateProductSchema = createProductSchema.partial()
-
 export type ProductInput = z.infer<typeof createProductSchema>
 
 export const createCategorySchema = z.object({
@@ -107,7 +105,6 @@ export const createCategorySchema = z.object({
   isVisible: z.boolean().default(true),
 })
 
-export const updateCategorySchema = createCategorySchema.partial()
 export type CategoryInput = z.infer<typeof createCategorySchema>
 
 export const createCollectionSchema = z.object({
@@ -122,7 +119,6 @@ export const createCollectionSchema = z.object({
   sortOrder: z.coerce.number().default(0),
 })
 
-export const updateCollectionSchema = createCollectionSchema.partial()
 export type CollectionInput = z.infer<typeof createCollectionSchema>
 
 // =============================================================================
@@ -191,36 +187,6 @@ export const businessSettingsSchema = z.object({
 })
 
 export type BusinessSettingsInput = z.infer<typeof businessSettingsSchema>
-
-export const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(1, 'Password is required'),
-})
-
-export const testimonialSchema = z.object({
-  customerName: z.string().trim().min(1, 'Customer name is required').max(120),
-  testimonialText: z.string().trim().min(1, 'Message is required').max(2000),
-  imageUrl: z
-    .string()
-    .trim()
-    .refine((value) => value === '' || /^https?:\/\//i.test(value), 'Enter a valid image URL')
-    .optional()
-    .or(z.literal('')),
-  rating: z.coerce.number().int().min(1).max(5).default(5),
-  isPublished: z.boolean().default(true),
-  sortOrder: z.coerce.number().int().default(0),
-})
-
-export type TestimonialInput = z.infer<typeof testimonialSchema>
-
-export const faqSchema = z.object({
-  question: z.string().trim().min(1, 'Question is required').max(300),
-  answer: z.string().trim().min(1, 'Answer is required').max(4000),
-  isPublished: z.boolean().default(true),
-  sortOrder: z.coerce.number().int().default(0),
-})
-
-export type FaqInput = z.infer<typeof faqSchema>
 
 export const websiteContentItemSchema = z.object({
   section: z.string().trim().min(1).max(80),

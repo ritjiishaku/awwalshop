@@ -121,33 +121,3 @@ export async function deleteCollection(id: string): Promise<ActionResult> {
     return actionError(error, 'Unable to delete the collection.')
   }
 }
-
-export async function toggleCollectionVisibility(id: string): Promise<ActionResult> {
-  try {
-    const session = await requireAdmin()
-    const collection = await prisma.collection.findUnique({
-      where: { id },
-      select: { name: true, isVisible: true },
-    })
-
-    if (!collection) return { success: false, error: 'Collection not found.' }
-
-    await prisma.collection.update({
-      where: { id },
-      data: { isVisible: !collection.isVisible },
-    })
-
-    await logAdminActivity({
-      adminId: session.user.id,
-      action: collection.isVisible ? 'HIDE' : 'SHOW',
-      entityType: 'Collection',
-      entityId: id,
-      description: `${collection.isVisible ? 'Hid' : 'Showed'} collection “${collection.name}”.`,
-    })
-
-    revalidateCollections()
-    return { success: true }
-  } catch (error) {
-    return actionError(error, 'Unable to change collection visibility.')
-  }
-}

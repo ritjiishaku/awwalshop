@@ -145,33 +145,3 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
     return actionError(error, 'Unable to delete the category.')
   }
 }
-
-export async function toggleCategoryVisibility(id: string): Promise<ActionResult> {
-  try {
-    const session = await requireAdmin()
-    const category = await prisma.category.findUnique({
-      where: { id },
-      select: { name: true, isVisible: true },
-    })
-
-    if (!category) return { success: false, error: 'Category not found.' }
-
-    await prisma.category.update({
-      where: { id },
-      data: { isVisible: !category.isVisible },
-    })
-
-    await logAdminActivity({
-      adminId: session.user.id,
-      action: category.isVisible ? 'HIDE' : 'SHOW',
-      entityType: 'Category',
-      entityId: id,
-      description: `${category.isVisible ? 'Hid' : 'Showed'} category “${category.name}”.`,
-    })
-
-    revalidateCategories()
-    return { success: true }
-  } catch (error) {
-    return actionError(error, 'Unable to change category visibility.')
-  }
-}
