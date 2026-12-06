@@ -1,6 +1,8 @@
-import Header from '@/components/storefront/Header'
+﻿import Header from '@/components/storefront/Header'
 import Footer from '@/components/storefront/Footer'
 import StorefrontAnalytics from '@/components/storefront/StorefrontAnalytics'
+import BackToTop from '@/components/storefront/BackToTop'
+import WhatsAppFab from '@/components/storefront/WhatsAppFab'
 import {
   getPublicSettings,
   getVisibleCategories,
@@ -89,3 +91,5 @@ export default async function StorefrontLayout({
     </div>
   )
 }
+
+
