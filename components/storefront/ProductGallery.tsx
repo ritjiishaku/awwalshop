@@ -38,8 +38,7 @@ function mediaKind(item: GalleryMedia): MediaKind {
     return getYouTubeVideoId(item.url) || getVimeoVideoId(item.url) ? 'embed' : 'link'
   }
   if (detected === 'VIDEO') return 'file'
-  if (detected === 'IMAGE') return 'image'
-  return 'link'
+  return 'image'
 }
 
 function embedUrlFor(item: GalleryMedia): string | null {
@@ -81,6 +80,7 @@ export default function ProductGallery({ media, productName }: ProductGalleryPro
             fill
             priority
             sizes="(max-width: 1024px) 100vw, 55vw"
+            unoptimized
             className="object-cover animate-fade-in"
           />
         )}
@@ -149,6 +149,7 @@ export default function ProductGallery({ media, productName }: ProductGalleryPro
                     alt={item.altText || `${productName} thumbnail ${index + 1}`}
                     fill
                     sizes="120px"
+                    unoptimized
                     className="object-cover"
                   />
                 ) : (

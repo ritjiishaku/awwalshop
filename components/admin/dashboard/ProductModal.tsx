@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createProduct, updateProduct } from '@/lib/actions/products'
 import { detectMediaSource, slugify } from '@/lib/utils'
 import { useModalGuard } from './useModalGuard'
+import prepareImageForUpload from './prepareImageForUpload'
 import type {
   AdminCategoryItem,
   AdminCollectionItem,
@@ -145,7 +146,7 @@ export function ProductModal({
     try {
       for (const file of Array.from(files)) {
         const fd = new FormData()
-        fd.append('file', file)
+        fd.append('file', await prepareImageForUpload(file))
         const res = await fetch('/api/admin/media/upload', {
           method: 'POST',
           body: fd,

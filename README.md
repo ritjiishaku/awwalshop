@@ -80,8 +80,9 @@ a direct (non-pooled) connection when your provider supplies one.
 
 Media uploads need no external service locally: files are saved to
 `public/uploads`. On Vercel (read-only filesystem) set `BLOB_READ_WRITE_TOKEN`
-to store uploads in Vercel Blob. You can also skip uploads and use external
-image/video URLs.
+to store uploads in Vercel Blob. Without this token, uploads are disabled on
+Vercel rather than saved to temporary local storage. You can also skip uploads
+and use external image/video URLs.
 
 ## Scripts
 
@@ -132,12 +133,9 @@ proxy.ts              Admin route protection (Next.js 16 proxy convention)
 - Run `prisma migrate deploy` (after creating migrations) or `npm run db:push`
   against the production database before the first build.
 - Set `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `NEXTAUTH_URL`,
-  `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and the Supabase
-  Storage credentials (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and
-  optionally `SUPABASE_STORAGE_BUCKET` / `SUPABASE_IMAGE_TRANSFORMATIONS`) in
-  the hosting environment. Use the
-  Supabase pooled URLs shown above and create the public media bucket before
-  enabling uploads. `ADMIN_PASSWORD` must be the password you want the admin to use; the
+  `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the hosting
+  environment. On Vercel, also set `BLOB_READ_WRITE_TOKEN` to enable media
+  uploads. `ADMIN_PASSWORD` must be the password you want the admin to use; the
   value in `.env.example` is only a sample. Deployments made before the
   password-only sign-in fix ignore this variable, so redeploy the current code
   and then reset the stored hash with `npm run admin:password` if necessary.
@@ -154,10 +152,9 @@ proxy.ts              Admin route protection (Next.js 16 proxy convention)
 - **`Can't reach database server` (Docker)** — make sure Docker Desktop is
   running and `npm run db:up` reports the container as healthy. The host port
   is `5434`.
-- **`Supabase Storage is not configured`** — add `SUPABASE_URL` and
-  `SUPABASE_SERVICE_ROLE_KEY` to the environment the server actually loads and
-  restart it. If uploads fail with a bucket error, confirm the public
-  `product-media` bucket exists and that its MIME/size limits match the app.
+- **Media uploads are unavailable on Vercel** — set `BLOB_READ_WRITE_TOKEN` in
+  the deployment environment and redeploy. On a self-hosted server, ensure
+  `public/uploads` is writable by the app process.
 - **`Port 5434 is already allocated`** — another PostgreSQL container is using
   it. Stop it with `docker ps` / `docker stop <name>`, then run `npm run db:up`.
 - **`Prisma Client is not generated`** — run `npm run db:generate`, or simply

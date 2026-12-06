@@ -40,7 +40,7 @@ function hasValue(value: string | undefined): value is string {
   return Boolean(value) && !/your-|replace|example|<|>/i.test(value as string)
 }
 
-function useVercelBlob(): boolean {
+function hasVercelBlobToken(): boolean {
   return hasValue(process.env.BLOB_READ_WRITE_TOKEN)
 }
 
@@ -61,13 +61,11 @@ function objectPath(folder: string, contentType: string): string {
  *   runtime use Vercel Blob instead.
  */
 export function isMediaStorageConfigured(): boolean {
-  if (useVercelBlob()) return true
-  // Local filesystem storage is always available in Node runtimes.
-  return true
+  return hasVercelBlobToken() || process.env.VERCEL !== '1'
 }
 
 export function mediaStorageMode(): 'vercel-blob' | 'local' {
-  return useVercelBlob() ? 'vercel-blob' : 'local'
+  return hasVercelBlobToken() ? 'vercel-blob' : 'local'
 }
 
 export async function uploadMedia(
@@ -80,7 +78,7 @@ export async function uploadMedia(
 ): Promise<{ url: string; publicId: string; thumbnailUrl?: string }> {
   const pathName = objectPath(options.folder ?? 'products', options.contentType)
 
-  if (useVercelBlob()) {
+  if (hasVercelBlobToken()) {
     const blob = await put(pathName, buffer, {
       access: 'public',
       contentType: options.contentType,
@@ -112,7 +110,7 @@ export async function uploadMedia(
 export async function deleteMedia(publicId: string): Promise<void> {
   if (!publicId) return
 
-  if (useVercelBlob() || /^https?:\/\//i.test(publicId)) {
+  if (hasVercelBlobToken() || /^https?:\/\//i.test(publicId)) {
     // Vercel Blob URLs are full URLs.
     if (publicId.includes('.public.blob.vercel-storage.com/')) {
       await del(publicId)

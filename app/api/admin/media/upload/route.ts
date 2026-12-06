@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          'Media uploads are not configured. Set BLOB_READ_WRITE_TOKEN for Vercel Blob storage, or run the app on a server with writable local storage.',
+          'Media uploads are not configured. On Vercel, set BLOB_READ_WRITE_TOKEN. On a self-hosted server, ensure public/uploads is writable.',
       },
       { status: 503 }
     )
