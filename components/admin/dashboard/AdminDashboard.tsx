@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import {
+  BookOpen,
   Image as ImageIcon,
   Layers,
   Package,
@@ -9,6 +10,8 @@ import {
   Sparkles,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import HelpCentre from '@/components/admin/HelpCentre'
+import { adminGuides, defaultAdminGuideSlug } from '@/lib/admin-guides'
 import { SettingsTab } from './SettingsTab'
 import { ProductsTab } from './ProductsTab'
 import { CategoriesTab } from './CategoriesTab'
@@ -29,6 +32,7 @@ export type AdminTabKey =
   | 'categories'
   | 'collections'
   | 'media'
+  | 'guide'
 
 interface AdminTab {
   key: AdminTabKey
@@ -67,6 +71,12 @@ const TABS: AdminTab[] = [
     label: 'Media',
     description: 'Every image and video attached to your products.',
     icon: ImageIcon,
+  },
+  {
+    key: 'guide',
+    label: 'Guide',
+    description: 'Searchable, step-by-step instructions for every admin task.',
+    icon: BookOpen,
   },
 ]
 
@@ -149,6 +159,7 @@ export function AdminDashboard({
     categories: categories.length,
     collections: collections.length,
     media: mediaAssets.length,
+    guide: adminGuides.length,
   }
 
   const activeTab = TABS.find((item) => item.key === tab) ?? TABS[0]
@@ -257,6 +268,14 @@ export function AdminDashboard({
           assets={mediaAssets}
           query={query}
           onQueryChange={setQuery}
+        />
+      ) : null}
+
+      {tab === 'guide' ? (
+        <HelpCentre
+          guides={adminGuides}
+          selectedSlug={defaultAdminGuideSlug}
+          syncToUrl={false}
         />
       ) : null}
     </section>

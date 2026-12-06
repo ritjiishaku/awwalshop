@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { signOut } from 'next-auth/react'
-import { LogOut, Store } from 'lucide-react'
+import { BookOpen, LogOut, Store } from 'lucide-react'
 import { Toaster } from 'sonner'
 import Logo from '@/components/brand/Logo'
 
@@ -28,6 +28,15 @@ export default function AdminLayoutClient({
           </div>
 
           <div className="aw-admin-header-actions">
+            <Link
+              href="/admin?tab=guide"
+              className="aw-admin-header-link aw-admin-guide-link"
+              aria-label="Open the admin guide"
+            >
+              <BookOpen size={15} strokeWidth={1.8} />
+              <span>Guide</span>
+            </Link>
+
             <Link
               href="/shop"
               target="_blank"

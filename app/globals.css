@@ -1807,6 +1807,18 @@ details[open] .footer-accordion-indicator::before {
   padding: 16px;
 }
 
+/* The mobile picker trigger is only shown when the sidebar collapses. */
+.aw-help-picker-toggle {
+  display: none;
+}
+
+.aw-help-sidebar-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .aw-help-search-wrap {
   position: relative;
   flex-shrink: 0;
@@ -2174,18 +2186,126 @@ details[open] .footer-accordion-indicator::before {
   background: var(--aw-cream);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1180px) {
   .aw-help-layout {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
   }
 
-  .aw-help-sidebar {
-    position: static;
+  /* Turn the topic list into a sticky dropdown so the article scrolls beneath
+     it instead of pushing the whole list down the page. */
+  .aw-help-sidebar.surface {
+    position: -webkit-sticky;
+    position: sticky;
+    top: var(--aw-help-sticky-top, calc(var(--aw-admin-header-h, 62px) + 8px));
+    align-self: stretch;
+    z-index: 30;
     max-height: none;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .aw-help-picker-toggle {
+    display: flex;
+    width: 100%;
+    min-height: 56px;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--aw-line-strong, var(--aw-line));
+    border-radius: 12px;
+    background: #fff;
+    color: var(--aw-dark);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(26, 21, 16, 0.08);
+  }
+
+  .aw-help-picker-icon {
+    display: inline-flex;
+    flex: 0 0 34px;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: rgba(201, 169, 110, 0.16);
+    color: var(--aw-gold-dark);
+  }
+
+  .aw-help-picker-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .aw-help-picker-label {
+    color: var(--aw-muted);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .aw-help-picker-current {
+    overflow: hidden;
+    color: var(--aw-dark);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .aw-help-picker-chevron {
+    flex: 0 0 auto;
+    color: var(--aw-gold-dark);
+    transition: transform 0.2s;
+  }
+
+  .aw-help-sidebar-open .aw-help-picker-chevron {
+    transform: rotate(180deg);
+  }
+
+  .aw-help-sidebar-body {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 40;
+    flex-direction: column;
+    max-height: min(70vh, 520px);
+    overflow-y: auto;
+    padding: 12px;
+    border: 1px solid var(--aw-line-strong, var(--aw-line));
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 18px 44px rgba(26, 21, 16, 0.2);
+  }
+
+  .aw-help-sidebar-open .aw-help-sidebar-body {
+    display: flex;
   }
 
   .aw-help-list {
-    max-height: 260px;
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* Keep iOS from zooming when the search field is focused. */
+  .aw-help-search {
+    min-height: 44px;
+    font-size: 16px;
   }
 }
 
@@ -2308,6 +2428,18 @@ details[open] .footer-accordion-indicator::before {
   border-color: var(--aw-gold);
   color: var(--aw-gold-dark);
   background: rgba(201, 169, 110, 0.07);
+}
+
+.aw-admin-guide-link {
+  border-color: rgba(201, 169, 110, 0.45);
+  background: rgba(201, 169, 110, 0.1);
+  color: var(--aw-gold-dark);
+}
+
+.aw-admin-guide-link:hover {
+  border-color: var(--aw-gold);
+  background: rgba(201, 169, 110, 0.16);
+  color: var(--aw-dark);
 }
 
 .aw-admin-header-divider {
@@ -3454,9 +3586,11 @@ details[open] .footer-accordion-indicator::before {
   max-height: calc(100vh - var(--aw-admin-header-h) - 36px);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1180px) {
   .aw-admin-shell .aw-help-sidebar {
-    position: static;
+    position: -webkit-sticky;
+    position: sticky;
+    top: var(--aw-help-sticky-top, calc(var(--aw-admin-header-h) + 8px));
     max-height: none;
   }
 }
