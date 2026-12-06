@@ -97,10 +97,7 @@ export function normalizeGoogleDriveImageUrl(url: string): string {
   const fileId = getGoogleDriveFileId(url)
   if (!fileId) return url
 
-  const directUrl = new URL('https://drive.google.com/uc')
-  directUrl.searchParams.set('export', 'view')
-  directUrl.searchParams.set('id', fileId)
-  return directUrl.toString()
+  return `https://lh3.googleusercontent.com/d/${fileId}=w1600`
 }
 
 export function detectMediaSource(url: string): DetectedMediaSource {

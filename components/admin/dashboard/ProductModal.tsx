@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation'
 import { createProduct, updateProduct } from '@/lib/actions/products'
 import {
   detectMediaSource,
-  getGoogleDriveFileId,
   normalizeGoogleDriveImageUrl,
   slugify,
 } from '@/lib/utils'
@@ -68,7 +67,6 @@ export function ProductModal({
   const [error, setError] = useState('')
   const [slugTouched, setSlugTouched] = useState(!isNew)
   const [uploading, setUploading] = useState(false)
-  const [importingDriveIndex, setImportingDriveIndex] = useState<number | null>(null)
   const [uploadError, setUploadError] = useState('')
   const [confirmedDup, setConfirmedDup] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -122,7 +120,7 @@ export function ProductModal({
   const [seoImage, setSeoImage] = useState(product?.seoImage ?? '')
 
   const { justSaved, markDirty, markSaved, requestClose } = useModalGuard({
-    pending: pending || uploading || importingDriveIndex !== null,
+    pending: pending || uploading,
     onClose,
   })
 
@@ -190,46 +188,6 @@ export function ProductModal({
     } finally {
       event.target.value = ''
       setUploading(false)
-    }
-  }
-
-  const handleImportDriveImage = async (index: number) => {
-    const item = media[index]
-    if (!item || !getGoogleDriveFileId(item.url)) return
-
-    setImportingDriveIndex(index)
-    setUploadError('')
-    markDirty()
-
-    try {
-      const response = await fetch('/api/admin/media/import-drive', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: item.url }),
-      })
-      const payload = (await response.json()) as {
-        url?: string
-        publicId?: string
-        thumbnailUrl?: string | null
-        error?: string
-      }
-
-      if (!response.ok || !payload.url) {
-        setUploadError(payload.error || 'Could not import this Google Drive image.')
-        return
-      }
-
-      updateMediaItem(index, {
-        url: payload.url,
-        sourceType: 'UPLOAD',
-        mediaType: 'IMAGE',
-        thumbnailUrl: payload.thumbnailUrl ?? '',
-        publicId: payload.publicId ?? '',
-      })
-    } catch {
-      setUploadError('Could not import the Drive image. Check your connection and try again.')
-    } finally {
-      setImportingDriveIndex(null)
     }
   }
 
@@ -361,7 +319,7 @@ export function ProductModal({
             type="button"
             className="aw-admin-btn aw-admin-btn-ghost"
             onClick={requestClose}
-            disabled={pending || uploading || importingDriveIndex !== null}
+            disabled={pending || uploading}
           >
             Close
           </button>
@@ -558,7 +516,7 @@ export function ProductModal({
                 type="button"
                 className="aw-admin-btn aw-admin-btn-sm"
                 onClick={() => fileInputRef.current?.click()}
-                disabled={uploading || importingDriveIndex !== null}
+                disabled={uploading}
               >
                 {uploading ? 'Uploading…' : '+ Upload file'}
               </button>
@@ -632,7 +590,6 @@ export function ProductModal({
                         name="aw-primary-media"
                         checked={item.isPrimary}
                         onChange={() => setPrimaryMedia(index)}
-                        disabled={uploading || importingDriveIndex !== null}
                       />
                       Primary
                     </label>
@@ -640,7 +597,6 @@ export function ProductModal({
                       className="aw-admin-filter"
                       style={{ minHeight: 34, padding: '4px 8px', fontSize: '0.76rem' }}
                       value={item.mediaType}
-                      disabled={uploading || importingDriveIndex !== null}
                       onChange={(e) =>
                         updateMediaItem(index, {
                           mediaType: e.target.value as 'IMAGE' | 'VIDEO',
@@ -650,22 +606,11 @@ export function ProductModal({
                       <option value="IMAGE">Image</option>
                       <option value="VIDEO">Video</option>
                     </select>
-                    {item.mediaType === 'IMAGE' && getGoogleDriveFileId(item.url) ? (
-                      <button
-                        type="button"
-                        className="aw-admin-btn aw-admin-btn-ghost aw-admin-btn-sm"
-                        disabled={uploading || importingDriveIndex !== null}
-                        onClick={() => void handleImportDriveImage(index)}
-                      >
-                        {importingDriveIndex === index ? 'Importing…' : 'Import to Blob'}
-                      </button>
-                    ) : null}
                     <button
                       type="button"
                       className="aw-admin-btn aw-admin-btn-danger aw-admin-btn-sm"
                       style={{ marginLeft: 'auto' }}
                       onClick={() => removeMediaItem(index)}
-                      disabled={uploading || importingDriveIndex !== null}
                     >
                       Remove
                     </button>
@@ -947,12 +892,7 @@ export function ProductModal({
           <button
             type="submit"
             className="aw-admin-btn"
-            disabled={
-              pending ||
-              uploading ||
-              importingDriveIndex !== null ||
-              showDupWarning
-            }
+            disabled={pending || uploading || showDupWarning}
           >
             {pending ? 'Saving…' : isNew ? 'Create product' : 'Save changes'}
           </button>
