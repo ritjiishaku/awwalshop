@@ -1,6 +1,5 @@
 ﻿import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import ProductCard from '@/components/storefront/ProductCard'
 import { normalizeGoogleDriveImageUrl } from '@/lib/utils'
 import { getPublicSettings, getVisibleCategories, getCatalogue } from '@/lib/storefront'
 
@@ -29,55 +28,7 @@ export default async function HomePage() {
   )}`
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://awwalshop.vercel.app'
   const businessName = settings?.businessName || process.env.NEXT_PUBLIC_BUSINESS_NAME || 'AWWALSHOP'
-  const currencySymbol = settings?.currencySymbol ?? '₦'
   const hasCatalogueContent = catalogue.products.length > 0 || categories.length > 0
-  const featuredProducts = catalogue.products.slice(0, 4)
-  const featuredGridClass =
-    featuredProducts.length === 1
-      ? 'mx-auto max-w-sm grid-cols-1'
-      : featuredProducts.length === 2
-        ? 'grid-cols-1 sm:grid-cols-2'
-        : featuredProducts.length === 3
-          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-          : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
-  const productCategories = catalogue.products.flatMap((product) =>
-    product.category ? [product.category] : []
-  )
-  const heroCategories =
-    categories.length > 0
-      ? categories.slice(0, 4).map((category) => ({
-          ...category,
-          href: `/shop?category=${category.slug}`,
-        }))
-      : [
-          ...new Map(
-            productCategories.map((category) => [
-              category.slug,
-              {
-                ...category,
-                imageUrl: null,
-                count: 0,
-                children: [],
-                href: `/shop?category=${category.slug}`,
-              },
-            ])
-          ).values(),
-        ]
-          .slice(0, 4)
-          .concat(
-            productCategories.length === 0
-              ? [
-                  {
-                    name: 'Timepieces',
-                    slug: 'timepieces',
-                    imageUrl: null,
-                    count: 0,
-                    children: [],
-                    href: '/shop?q=watch',
-                  },
-                ]
-              : []
-          )
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -128,18 +79,12 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {heroCategories.length > 0 && (
-            <div
-              className={`mt-10 grid gap-2.5 sm:mt-12 sm:gap-4 ${
-                heroCategories.length === 1
-                  ? 'mx-auto max-w-sm grid-cols-1'
-                  : 'grid-cols-2 lg:grid-cols-4'
-              }`}
-            >
-              {heroCategories.map((category, index) => (
+          {categories.length > 0 && (
+            <div className="mt-10 grid grid-cols-2 gap-2.5 sm:mt-12 sm:gap-4 lg:grid-cols-4">
+              {categories.slice(0, 4).map((category, index) => (
                 <Link
                   key={category.slug}
-                  href={category.href}
+                  href={`/shop?category=${category.slug}`}
                   className="group overflow-hidden rounded-xl border border-line bg-white text-left shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-gold/70 hover:shadow-card-hover"
                 >
                   <div className="relative aspect-[1.35/1] overflow-hidden bg-sand/50">
@@ -174,9 +119,7 @@ export default async function HomePage() {
                     </h2>
                     <div className="mt-2 flex items-center justify-between border-t border-gold/30 pt-2">
                       <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-taupe">
-                        {categories.length > 0
-                          ? `${category.count} ${category.count === 1 ? 'piece' : 'pieces'}`
-                          : 'Shop collection'}
+                        {category.count} {category.count === 1 ? 'piece' : 'pieces'}
                       </span>
                       <span className="inline-flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#7a623a]">
                         View <ArrowRight size={12} className="transition-transform group-hover:translate-x-1" />
@@ -216,7 +159,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      {featuredProducts.length > 0 && (
+      {catalogue.products.length > 0 && (
         <section className="container-brand pb-16 sm:pb-24">
           <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -236,15 +179,31 @@ export default async function HomePage() {
               <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
-          <div className={`grid gap-6 ${featuredGridClass}`}>
-            {featuredProducts.map((product, index) => (
-              <ProductCard
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {catalogue.products.slice(0, 4).map((product) => (
+              <Link
                 key={product.id}
-                product={product}
-                currencySymbol={currencySymbol}
-                whatsappNumber={whatsappNumber}
-                priority={index === 0}
-              />
+                href={`/products/${product.slug}`}
+                className="group surface overflow-hidden transition-all hover:-translate-y-1 hover:shadow-card-hover"
+              >
+                <div className="aspect-[4/5] w-full overflow-hidden bg-sand/40">
+                  {product.media[0]?.url && (
+                    <img
+                      src={normalizeGoogleDriveImageUrl(product.media[0].url)}
+                      alt={product.media[0].altText || product.name}
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  )}
+                </div>
+                <div className="p-5">
+                  <p className="text-[10px] uppercase tracking-[0.16em] text-taupe">
+                    {product.category?.name}
+                  </p>
+                  <h3 className="mt-2 font-heading text-lg text-espresso">
+                    {product.name}
+                  </h3>
+                </div>
+              </Link>
             ))}
           </div>
         </section>
