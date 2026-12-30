@@ -1,5 +1,6 @@
 ﻿import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
+import ProductCard from '@/components/storefront/ProductCard'
 import { normalizeGoogleDriveImageUrl } from '@/lib/utils'
 import { getPublicSettings, getVisibleCategories, getCatalogue } from '@/lib/storefront'
 
@@ -29,6 +30,42 @@ export default async function HomePage() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://awwalshop.vercel.app'
   const businessName = settings?.businessName || process.env.NEXT_PUBLIC_BUSINESS_NAME || 'AWWALSHOP'
   const hasCatalogueContent = catalogue.products.length > 0 || categories.length > 0
+  const currencySymbol = settings?.currencySymbol ?? '₦'
+  const featuredProducts = catalogue.products.slice(0, 5)
+  const sampleProducts = [
+    {
+      name: 'Aurelia Diamond Halo Ring',
+      category: 'Fine Jewellery',
+      description: '18k champagne gold with a halo of lab-grown diamonds.',
+      imageUrl:
+        'https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=1400&q=80',
+      samplePrice: '₦1,090,000',
+      detail: 'Seed example · 10 to 14 day lead time',
+    },
+    {
+      name: 'Ife Gold Layered Necklace',
+      category: 'Fine Jewellery',
+      description: 'Three graduated gold-vermeil chains inspired by Ife regalia.',
+      imageUrl:
+        'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1400&q=80',
+      samplePrice: '₦685,000',
+      detail: 'Seed example · 3 to 5 day lead time',
+    },
+    {
+      name: 'Adire Silk Kaftan',
+      category: 'Traditional Attire',
+      description: 'A silk kaftan with hand-painted Adire-inspired motifs.',
+      imageUrl:
+        'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=1400&q=80',
+      samplePrice: '₦480,000',
+      detail: 'Seed example · bespoke sizing',
+    },
+  ].filter(
+    (sample) =>
+      !featuredProducts.some(
+        (product) => product.name.toLowerCase() === sample.name.toLowerCase()
+      )
+  ).slice(0, Math.max(0, 5 - featuredProducts.length))
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -159,55 +196,79 @@ export default async function HomePage() {
         </section>
       )}
 
-      {catalogue.products.length > 0 && (
-        <section className="container-brand pb-16 sm:pb-24">
-          <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <p className="eyebrow">
-                <span className="h-px w-6 bg-gold" />
-                New Arrivals
-              </p>
-              <h2 className="mt-3 font-heading text-3xl text-espresso sm:text-4xl">
-                Featured Pieces
-              </h2>
-            </div>
-            <Link
-              href="/shop"
-              className="group inline-flex items-center gap-2 text-sm text-taupe transition-colors hover:text-espresso"
+      <section className="container-brand pb-16 sm:pb-24">
+        <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="eyebrow">
+              <span className="h-px w-6 bg-gold" />
+              The Collection
+            </p>
+            <h2 className="mt-3 font-heading text-3xl text-espresso sm:text-4xl">
+              Featured Pieces
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-taupe">
+              Explore current favourites and preview a few concepts from the wider collection.
+              Sample concepts are not listed for sale.
+            </p>
+          </div>
+          <Link
+            href="/shop"
+            className="group inline-flex items-center gap-2 text-sm text-taupe transition-colors hover:text-espresso"
+          >
+            View all pieces
+            <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {featuredProducts.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              currencySymbol={currencySymbol}
+              whatsappNumber={whatsappNumber}
+            />
+          ))}
+          {sampleProducts.map((product) => (
+            <article
+              key={product.name}
+              className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card"
             >
-              View all pieces
-              <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {catalogue.products.slice(0, 4).map((product) => (
-              <Link
-                key={product.id}
-                href={`/products/${product.slug}`}
-                className="group surface overflow-hidden transition-all hover:-translate-y-1 hover:shadow-card-hover"
-              >
-                <div className="aspect-[4/5] w-full overflow-hidden bg-sand/40">
-                  {product.media[0]?.url && (
-                    <img
-                      src={normalizeGoogleDriveImageUrl(product.media[0].url)}
-                      alt={product.media[0].altText || product.name}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  )}
-                </div>
-                <div className="p-5">
-                  <p className="text-[10px] uppercase tracking-[0.16em] text-taupe">
-                    {product.category?.name}
-                  </p>
-                  <h3 className="mt-2 font-heading text-lg text-espresso">
-                    {product.name}
-                  </h3>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+              <div className="relative aspect-[4/5] overflow-hidden bg-sand/40">
+                <img
+                  src={product.imageUrl}
+                  alt={product.name}
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                />
+                <span className="absolute left-3 top-3 rounded-full bg-[#8b704b] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-white">
+                  Sample concept
+                </span>
+              </div>
+              <div className="flex flex-1 flex-col p-4">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-taupe">
+                  {product.category}
+                </p>
+                <h3 className="mt-1 font-heading text-base leading-snug text-espresso">
+                  {product.name}
+                </h3>
+                <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-relaxed text-taupe">
+                  {product.description}
+                </p>
+                <p className="mt-3 font-semibold text-espresso">
+                  {product.samplePrice}
+                  <span className="ml-1 text-[9px] font-normal text-taupe">
+                    sample price
+                  </span>
+                </p>
+                <p className="mt-1 text-[10px] text-taupe">{product.detail}</p>
+                <p className="mt-auto border-t border-line pt-3 text-[9px] font-semibold uppercase tracking-[0.08em] text-[#7a623a]">
+                  Preview only · not available to order
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       {categories.length > 0 && (
         <section className="container-brand pb-16 sm:pb-24">
