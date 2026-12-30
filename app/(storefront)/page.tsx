@@ -34,7 +34,10 @@ export default async function HomePage() {
   )
   const heroCategories =
     categories.length > 0
-      ? categories.slice(0, 4)
+      ? categories.slice(0, 4).map((category) => ({
+          ...category,
+          href: `/shop?category=${category.slug}`,
+        }))
       : [
           ...new Map(
             productCategories.map((category) => [
@@ -44,10 +47,26 @@ export default async function HomePage() {
                 imageUrl: null,
                 count: 0,
                 children: [],
+                href: `/shop?category=${category.slug}`,
               },
             ])
           ).values(),
-        ].slice(0, 4)
+        ]
+          .slice(0, 4)
+          .concat(
+            productCategories.length === 0
+              ? [
+                  {
+                    name: 'Timepieces',
+                    slug: 'timepieces',
+                    imageUrl: null,
+                    count: 0,
+                    children: [],
+                    href: '/shop?q=watch',
+                  },
+                ]
+              : []
+          )
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -109,7 +128,7 @@ export default async function HomePage() {
               {heroCategories.map((category, index) => (
                 <Link
                   key={category.slug}
-                  href={`/shop?category=${category.slug}`}
+                  href={category.href}
                   className="group overflow-hidden rounded-xl border border-line bg-white text-left shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-gold/70 hover:shadow-card-hover"
                 >
                   <div className="relative aspect-[1.35/1] overflow-hidden bg-sand/50">
