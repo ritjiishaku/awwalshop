@@ -29,6 +29,25 @@ export default async function HomePage() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://awwalshop.vercel.app'
   const businessName = settings?.businessName || process.env.NEXT_PUBLIC_BUSINESS_NAME || 'AWWALSHOP'
   const hasCatalogueContent = catalogue.products.length > 0 || categories.length > 0
+  const productCategories = catalogue.products.flatMap((product) =>
+    product.category ? [product.category] : []
+  )
+  const heroCategories =
+    categories.length > 0
+      ? categories.slice(0, 4)
+      : [
+          ...new Map(
+            productCategories.map((category) => [
+              category.slug,
+              {
+                ...category,
+                imageUrl: null,
+                count: 0,
+                children: [],
+              },
+            ])
+          ).values(),
+        ].slice(0, 4)
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -79,9 +98,15 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {categories.length > 0 && (
-            <div className="mt-10 grid grid-cols-2 gap-2.5 sm:mt-12 sm:gap-4 lg:grid-cols-4">
-              {categories.slice(0, 4).map((category, index) => (
+          {heroCategories.length > 0 && (
+            <div
+              className={`mt-10 grid gap-2.5 sm:mt-12 sm:gap-4 ${
+                heroCategories.length === 1
+                  ? 'mx-auto max-w-sm grid-cols-1'
+                  : 'grid-cols-2 lg:grid-cols-4'
+              }`}
+            >
+              {heroCategories.map((category, index) => (
                 <Link
                   key={category.slug}
                   href={`/shop?category=${category.slug}`}
@@ -119,7 +144,9 @@ export default async function HomePage() {
                     </h2>
                     <div className="mt-2 flex items-center justify-between border-t border-gold/30 pt-2">
                       <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-taupe">
-                        {category.count} {category.count === 1 ? 'piece' : 'pieces'}
+                        {categories.length > 0
+                          ? `${category.count} ${category.count === 1 ? 'piece' : 'pieces'}`
+                          : 'Shop collection'}
                       </span>
                       <span className="inline-flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#7a623a]">
                         View <ArrowRight size={12} className="transition-transform group-hover:translate-x-1" />
